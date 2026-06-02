@@ -1,0 +1,116 @@
+import express from 'express';
+import jwt from 'jsonwebtoken';
+import { JWT_SECRET } from '@repo/backend-common/types';
+import { middleware } from './middleware';
+import { CreateUserSchema,SignInUserSchema, CreateRoomSchema } from "@repo/common/types";
+import { prismaClient } from '@repo/db/client';
+const app = express();
+app.use(express.json());
+
+app.post("/signup",async (req,res)=>{
+    const parsedData = CreateUserSchema.safeParse(req.body);
+    if(!parsedData.success)
+    {
+        res.json({error: "Invalid input"});
+        return;
+    }try{
+    const user =await prismaClient.user.create({
+        data:{
+            email: parsedData.data?.username,
+            password: parsedData.data.password,
+             name: parsedData.data.name
+        }
+    })
+    res.json({
+        userID:user.id
+    })
+} catch (error) {
+    res.json({error: "Error creating user"});
+}
+});
+app.post("/signin",async (req,res)=>{
+    const parsedData = SignInUserSchema.safeParse(req.body);
+    if(!parsedData.success)
+    {
+        res.json({error: "Invalid input"});
+        return;
+    }
+    const user = await prismaClient.user.findFirst({
+        where:{
+            email: parsedData.data.username,
+            password: parsedData.data.password
+        }
+    });
+if (!user){
+    res.status(403).json({error: "Invalid credentials"})
+    return;
+}
+  
+    const token = jwt.sign({
+        userId:user?.id
+    },JWT_SECRET);
+    res.json({ 
+        token
+     });
+})
+app.post("/room",middleware ,async(req,res)=>{
+      const parsedData = CreateRoomSchema.safeParse(req.body);
+    if(!parsedData.success)
+    {
+        res.json({error: "Invalid input"});
+        return;
+    }
+    const userID =req.userId;
+    try{
+    const room = await prismaClient.room.create({
+        data:{
+            SLUG:parsedData.data.name,
+            adminId: userID!
+        }
+    });
+    res.json({
+        roomID: room.id
+    });
+} catch (error) {
+    res.json({error: "Error creating room"});
+}
+})
+app.get("/chats/:roomId", async (req, res) => {
+    try {
+        const roomId = Number(req.params.roomId);
+        console.log(req.params.roomId);
+        const messages = await prismaClient.chat.findMany({
+            where: {
+                roomId: roomId
+            },
+            orderBy: {
+                id: "desc"
+            },
+            take: 1000
+        });
+
+        res.json({
+            messages
+        })
+    } catch(e) {
+        console.log(e);
+        res.json({
+            messages: []
+        })
+    }
+    
+})
+
+app.get("/room/:slug", async (req, res) => {
+    const slug = req.params.slug;
+    const room = await prismaClient.room.findFirst({
+        where: {
+            SLUG: slug
+        }
+    });
+
+    res.json({
+        room
+    })
+})
+app.listen(3000);
