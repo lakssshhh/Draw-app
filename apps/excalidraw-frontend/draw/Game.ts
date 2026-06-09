@@ -1,6 +1,7 @@
 import { Tool } from "@/components/Canvas";
 import { getExistingShapes } from "./http";
 
+
 type Shape = {
     type: "rect";
     x: number;
@@ -94,12 +95,12 @@ export class Game {
         })
     }
 
-    mouseDownHandler = (e:any) => {
+    mouseDownHandler = (e: MouseEvent) => {
         this.clicked = true
         this.startX = e.clientX
         this.startY = e.clientY
     }
-    mouseUpHandler = (e:any) => {
+    mouseUpHandler = (e: MouseEvent) => {
         this.clicked = false
         const width = e.clientX - this.startX;
         const height = e.clientY - this.startY;
@@ -139,7 +140,7 @@ export class Game {
             roomId: this.roomId
         }))
     }
-    mouseMoveHandler = (e:any) => {
+    mouseMoveHandler = (e: MouseEvent) => {
         if (this.clicked) {
             const width = e.clientX - this.startX;
             const height = e.clientY - this.startY;

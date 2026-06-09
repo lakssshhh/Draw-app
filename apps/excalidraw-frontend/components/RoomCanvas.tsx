@@ -2,7 +2,7 @@
 
 import { WS_BACKEND } from "@/config";
 import { initDraw } from "@/draw";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Canvas } from "./Canvas";
 
 export function RoomCanvas({roomId}: {roomId: string}) {
@@ -21,8 +21,7 @@ export function RoomCanvas({roomId}: {roomId: string}) {
             ws.send(data)
         }
         
-    }, [])
-   
+    }, [roomId])
     if (!socket) {
         return <div>
             Connecting to server....
