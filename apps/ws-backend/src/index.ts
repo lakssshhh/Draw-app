@@ -40,9 +40,6 @@ wss.on('connection', function connection(ws, request) {
   const queryParams = new URLSearchParams(url.split('?')[1]);
   const token = queryParams.get('token') || "";
   const userId = checkUser(token);
-   console.log("userId:", userId); // 👈 add this
-  console.log("token:", token);
-
   if (userId == null) {
     ws.close()
     return null;

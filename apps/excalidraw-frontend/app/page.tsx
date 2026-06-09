@@ -18,6 +18,7 @@ import {
   Download,
   Moon,
   Sun,
+  LucideIcon,
 } from "lucide-react";
 import {
   motion,
@@ -343,7 +344,7 @@ function AnimatedFeatureCard({
   desc,
   index,
 }: {
-  icon: any;
+  icon: LucideIcon;
   title: string;
   desc: string;
   index: number;
@@ -469,8 +470,9 @@ export default function LandingPage() {
             >
               Sign up
             </a>
+            {/* ✅ FIXED: was href="/canvas/[slug]" */}
             <motion.a
-              href="/draw"
+              href="/canvas/123"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               className="inline-flex items-center gap-1.5 text-sm font-medium bg-stone-900 dark:bg-amber-500 text-white dark:text-stone-900 px-4 py-2 rounded-lg hover:bg-stone-700 dark:hover:bg-amber-400 transition-colors"
@@ -529,8 +531,9 @@ export default function LandingPage() {
                   {l}
                 </a>
               ))}
+              {/* ✅ FIXED: was href="#" */}
               <a
-                href="#"
+                href="/canvas/123"
                 className="inline-flex items-center justify-center gap-1.5 text-sm font-medium bg-stone-900 dark:bg-amber-500 text-white dark:text-stone-900 px-4 py-2.5 rounded-lg"
               >
                 Start drawing <ArrowRight className="w-3.5 h-3.5" />
@@ -615,15 +618,15 @@ export default function LandingPage() {
             transition={{ duration: 0.6, delay: 0.3 }}
             className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-16"
           >
+            {/* ✅ FIXED: was href="#" */}
             <motion.a
-              href="#"
+              href="/canvas/123"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               className="inline-flex items-center gap-2 bg-stone-900 dark:bg-amber-500 text-white dark:text-stone-900 text-sm font-semibold px-6 py-3 rounded-xl hover:bg-stone-700 dark:hover:bg-amber-400 transition-colors shadow-lg shadow-stone-900/10 dark:shadow-amber-500/20"
             >
               <MousePointer2 className="w-4 h-4" /> Open Canvas — it&apos;s free
             </motion.a>
-            
           </motion.div>
 
           <CanvasPreview />
@@ -634,7 +637,6 @@ export default function LandingPage() {
             transition={{ delay: 0.6, duration: 0.5 }}
             className="mt-6 text-xs text-stone-400 dark:text-stone-500"
           >
-  
           </motion.p>
         </div>
       </section>
@@ -955,8 +957,9 @@ export default function LandingPage() {
             viewport={{ once: true }}
             className="flex flex-col sm:flex-row items-center justify-center gap-3"
           >
+            {/* ✅ FIXED: was href="#" */}
             <motion.a
-              href="#"
+              href="/canvas/123"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               className="inline-flex items-center gap-2 bg-amber-400 text-stone-900 text-sm font-semibold px-6 py-3 rounded-xl hover:bg-amber-300 transition-colors"
