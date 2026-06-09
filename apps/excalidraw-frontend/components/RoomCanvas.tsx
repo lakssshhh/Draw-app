@@ -1,7 +1,6 @@
 "use client";
 
 import { WS_BACKEND } from "@/config";
-import { initDraw } from "@/draw";
 import { useEffect, useState } from "react";
 import { Canvas } from "./Canvas";
 
