@@ -1,10 +1,10 @@
 import { initDraw } from "@/draw";
 import { useEffect, useRef, useState } from "react";
 import { IconButton } from "./Icons";
-import { Circle, Pencil, RectangleHorizontalIcon } from "lucide-react";
+import { Circle, Pencil, RectangleHorizontalIcon,Minus, Diamond } from "lucide-react";
 import { Game } from "@/draw/Game";
 
-export type Tool = "circle" | "rect" | "pencil";
+export type Tool = "circle" | "rect" | "pencil" | "Minus" | "diamond";
 
 export function Canvas({
     roomId,
@@ -51,9 +51,12 @@ function Topbar({selectedTool, setSelectedTool}: {
     return <div style={{
             position: "fixed",
             top: 10,
-            left: 10
+            left: 10,
+            justifyContent: "center",
+            alignItems: "center",
+            display: "flex"
         }}>
-            <div className="flex gap-t">
+            <div className="flex gap-t justify-center items-center">
                 <IconButton 
                     onClick={() => {
                         setSelectedTool("pencil")
@@ -67,6 +70,12 @@ function Topbar({selectedTool, setSelectedTool}: {
                 <IconButton onClick={() => {
                     setSelectedTool("circle")
                 }} activated={selectedTool === "circle"} icon={<Circle />}></IconButton>
+                <IconButton onClick={() => {
+                    setSelectedTool("Minus")
+                }} activated={selectedTool === "Minus"} icon={<Minus />}></IconButton>
+                <IconButton onClick={() => {
+                    setSelectedTool("diamond")
+                }} activated={selectedTool === "diamond"} icon={<Diamond />} ></IconButton>
             </div>
         </div>
 }

@@ -1,13 +1,6 @@
 "use client";
 
 import { useState } from "react";
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Usage:
-//   signin/page.tsx  → <Authpage isSignIn={true}  />
-//   signup/page.tsx  → <Authpage isSignIn={false} />
-// ─────────────────────────────────────────────────────────────────────────────
-
 export function Authpage({ isSignIn }: { isSignIn: boolean }) {
   const [email, setEmail]       = useState("");
   const [password, setPassword] = useState("");

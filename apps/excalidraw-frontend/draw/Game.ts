@@ -16,6 +16,18 @@ type Shape = {
 } | {
     type: "pencil";
     points: Point[];
+}| {
+    type: "Minus";
+    startX: number;
+    startY: number;
+    endX: number;
+    endY: number;
+}| {
+    type: "diamond";
+    x: number;
+    y: number;
+    width: number;
+    height: number;
 }
 
 export class Game {
@@ -49,7 +61,7 @@ export class Game {
         this.canvas.removeEventListener("mousemove", this.mouseMoveHandler);
     }
 
-    setTool(tool: "circle" | "pencil" | "rect") {
+    setTool(tool: "circle" | "pencil" | "rect" | "Minus") {
         this.selectedTool = tool;
     }
 
@@ -92,6 +104,22 @@ export class Game {
                 }
                 this.ctx.stroke();
                 this.ctx.closePath();
+            }
+            else if (shape.type === "Minus") {
+                this.ctx.beginPath();
+                this.ctx.moveTo(shape.startX, shape.startY);
+                this.ctx.lineTo(shape.endX, shape.endY);
+                this.ctx.stroke();
+                this.ctx.closePath();
+            }
+            else if (shape.type === "diamond") {
+                this.ctx.beginPath();
+                this.ctx.moveTo(shape.x + shape.width / 2, shape.y);
+                this.ctx.lineTo(shape.x + shape.width, shape.y + shape.height / 2);
+                this.ctx.lineTo(shape.x + shape.width / 2, shape.y + shape.height);
+                this.ctx.lineTo(shape.x, shape.y + shape.height / 2);
+                this.ctx.closePath();
+                this.ctx.stroke();
             }
         });
     }
@@ -138,6 +166,23 @@ export class Game {
             };
             this.currentPath = [];
         }
+        else if (this.selectedTool === "Minus") {
+            shape = {
+                type: "Minus",
+                startX: this.startX,
+                startY: this.startY,
+                endX: e.offsetX,
+                endY: e.offsetY
+            }
+            }
+           else if (this.selectedTool === "diamond") {
+            shape = {
+                type: "diamond",
+                x: this.startX,
+                y: this.startY,
+                width: e.offsetX - this.startX,
+                height: e.offsetY - this.startY}
+            };
 
         if (!shape) return;
 
@@ -178,6 +223,22 @@ export class Game {
                 this.ctx.stroke();
                 this.ctx.closePath();
             }
+            else if (this.selectedTool === "Minus") {
+                this.ctx.beginPath();
+                this.ctx.moveTo(this.startX, this.startY);
+                this.ctx.lineTo(e.offsetX, e.offsetY);
+                this.ctx.stroke();
+                this.ctx.closePath();
+            }
+            else if (this.selectedTool === "diamond") {
+                this.ctx.beginPath();
+                this.ctx.moveTo(this.startX + width / 2, this.startY);
+                this.ctx.lineTo(this.startX + width, this.startY + height / 2);
+                this.ctx.lineTo(this.startX + width / 2, this.startY + height);
+                this.ctx.lineTo(this.startX, this.startY + height / 2);
+                this.ctx.closePath();
+                this.ctx.stroke();
+        }
         }
     } 
 
