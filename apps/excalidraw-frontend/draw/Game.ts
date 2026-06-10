@@ -28,6 +28,11 @@ type Shape = {
     y: number;
     width: number;
     height: number;
+} | {
+    type: "text";
+    x: number;
+    y: number;
+    text: string;
 }
 
 export class Game {
@@ -43,9 +48,10 @@ export class Game {
     private scale: number = 1;
 
     private getMouseCoords(e: MouseEvent) {
+        const rect = this.canvas.getBoundingClientRect();
         return {
-            x: e.offsetX / this.scale,
-            y: e.offsetY / this.scale
+            x: (e.clientX - rect.left) / this.scale,
+            y: (e.clientY - rect.top) / this.scale
         };
     }
 
@@ -88,7 +94,7 @@ export class Game {
         this.canvas.removeEventListener("wheel", this.wheelHandler);
     }
 
-    setTool(tool: "circle" | "pencil" | "rect" | "Minus" | "diamond") {
+    setTool(tool: "circle" | "pencil" | "rect" | "Minus" | "diamond" | "text") {
         this.selectedTool = tool;
     }
 
@@ -149,14 +155,73 @@ export class Game {
                 this.ctx.lineTo(shape.x, shape.y + shape.height / 2);
                 this.ctx.closePath();
                 this.ctx.stroke();
+            } else if (shape.type === "text") {
+                this.ctx.fillStyle = "rgba(255, 255, 255)";
+                this.ctx.font = "20px Arial";
+                this.ctx.textBaseline = "top";
+                this.ctx.fillText(shape.text, shape.x, shape.y);
             }
         });
         this.ctx.restore();
     }
 
+    private spawnTextInput(worldX: number, worldY: number, clientX: number, clientY: number) {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.style.position = "fixed";
+        input.style.left = `${clientX}px`;
+        input.style.top = `${clientY}px`;
+        input.style.background = "transparent";
+        input.style.color = "white";
+        input.style.border = "1px dashed rgba(255, 255, 255, 0.5)";
+        input.style.outline = "none";
+        input.style.font = `${20 * this.scale}px Arial`;
+        input.style.padding = "0px";
+        input.style.margin = "0px";
+        input.style.zIndex = "1000";
+        
+        document.body.appendChild(input);
+        setTimeout(() => input.focus(), 0);
+
+        const commitText = () => {
+            const text = input.value.trim();
+            if (text) {
+                const shape: Shape = {
+                    type: "text",
+                    x: worldX,
+                    y: worldY,
+                    text: text
+                };
+                this.existingShapes.push(shape);
+                this.clearCanvas();
+                this.socket.send(JSON.stringify({
+                    type: "chat",
+                    message: JSON.stringify({ shape }),
+                    roomId: this.roomId
+                }));
+            }
+            if (document.body.contains(input)) {
+                document.body.removeChild(input);
+            }
+        };
+
+        input.addEventListener("blur", commitText);
+        input.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") {
+                input.blur();
+            }
+        });
+    }
+
     mouseDownHandler = (e: MouseEvent) => {
-        this.clicked = true;
         const { x, y } = this.getMouseCoords(e);
+        
+        if (this.selectedTool === "text") {
+            this.spawnTextInput(x, y, e.clientX, e.clientY);
+            return;
+        }
+
+        this.clicked = true;
         this.startX = x;
         this.startY = y;
         

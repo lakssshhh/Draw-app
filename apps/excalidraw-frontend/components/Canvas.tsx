@@ -4,7 +4,7 @@ import { IconButton } from "./Icons";
 import { Circle, Pencil, RectangleHorizontalIcon,Minus, Diamond } from "lucide-react";
 import { Game } from "@/draw/Game";
 
-export type Tool = "circle" | "rect" | "pencil" | "Minus" | "diamond";
+export type Tool = "circle" | "rect" | "pencil" | "Minus" | "diamond" | "text";
 
 export function Canvas({
     roomId,
@@ -43,39 +43,39 @@ export function Canvas({
         <Topbar setSelectedTool={setSelectedTool} selectedTool={selectedTool} />
     </div>
 }
-
-function Topbar({selectedTool, setSelectedTool}: {
+function Topbar({ selectedTool, setSelectedTool }: {
     selectedTool: Tool,
     setSelectedTool: (s: Tool) => void
 }) {
-    return <div style={{
-            position: "fixed",
-            top: 10,
-            left: 10,
-            justifyContent: "center",
-            alignItems: "center",
-            display: "flex"
-        }}>
-            <div className="flex gap-t justify-center items-center">
-                <IconButton 
-                    onClick={() => {
-                        setSelectedTool("pencil")
-                    }}
-                    activated={selectedTool === "pencil"}
-                    icon={<Pencil />}
-                />
-                <IconButton onClick={() => {
-                    setSelectedTool("rect")
-                }} activated={selectedTool === "rect"} icon={<RectangleHorizontalIcon />} ></IconButton>
-                <IconButton onClick={() => {
-                    setSelectedTool("circle")
-                }} activated={selectedTool === "circle"} icon={<Circle />}></IconButton>
-                <IconButton onClick={() => {
-                    setSelectedTool("Minus")
-                }} activated={selectedTool === "Minus"} icon={<Minus />}></IconButton>
-                <IconButton onClick={() => {
-                    setSelectedTool("diamond")
-                }} activated={selectedTool === "diamond"} icon={<Diamond />} ></IconButton>
+    const tools: { tool: Tool; icon: React.ReactNode; label: string }[] = [
+        { tool: "pencil", icon: <Pencil size={18} />, label: "Pen" },
+        { tool: "rect", icon: <RectangleHorizontalIcon size={18} />, label: "Rectangle" },
+        { tool: "circle", icon: <Circle size={18} />, label: "Circle" },
+        { tool: "Minus", icon: <Minus size={18} />, label: "Line" },
+        { tool: "diamond", icon: <Diamond size={18} />, label: "Diamond" },
+        { tool: "text", icon: <span className="font-bold">T</span>, label: "Text" },
+    ];
+  return (
+        <div className="fixed top-3 left-1/2 -translate-x-1/2 z-10">
+            <div className="flex items-center gap-1 bg-white border border-gray-200 rounded-xl px-2 py-1.5 shadow-sm">
+                {tools.map(({ tool, icon, label }) => (
+                    <div key={tool} className="relative group">
+                        <button
+                            onClick={() => setSelectedTool(tool)}
+                            className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors
+                                ${selectedTool === tool
+                                    ? "bg-blue-100 text-blue-600"
+                                    : "text-gray-500 hover:bg-gray-100 hover:text-gray-800"
+                                }`}
+                        >
+                            {icon}
+                        </button>
+                        <span className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-0.5 text-xs bg-white border border-gray-200 rounded-md whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                            {label}
+                        </span>
+                    </div>
+                ))}
             </div>
         </div>
+    );
 }
