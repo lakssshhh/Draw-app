@@ -16,13 +16,13 @@ type Shape = {
 } | {
     type: "pencil";
     points: Point[];
-}| {
+} | {
     type: "Minus";
     startX: number;
     startY: number;
     endX: number;
     endY: number;
-}| {
+} | {
     type: "diamond";
     x: number;
     y: number;
@@ -40,6 +40,14 @@ export class Game {
     private startY = 0;
     private selectedTool: Tool = "circle";
     private currentPath: Point[] = [];
+    private scale: number = 1;
+
+    private getMouseCoords(e: MouseEvent) {
+        return {
+            x: e.offsetX / this.scale,
+            y: e.offsetY / this.scale
+        };
+    }
 
     socket: WebSocket;
 
@@ -50,18 +58,37 @@ export class Game {
         this.roomId = roomId;
         this.socket = socket;
         this.clicked = false;
+        
+        this.resizeCanvas();
         this.init();
         this.initHandlers();
         this.initMouseHandlers();
+        
+        window.addEventListener("resize", this.resizeHandler);
     }
     
+    private resizeHandler = () => {
+        this.resizeCanvas();
+    };
+
+    private resizeCanvas() {
+        const rect = this.canvas.getBoundingClientRect();
+        if (this.canvas.width !== rect.width || this.canvas.height !== rect.height) {
+            this.canvas.width = rect.width;
+            this.canvas.height = rect.height;
+            this.clearCanvas();
+        }
+    }
+
     destroy() {
+        window.removeEventListener("resize", this.resizeHandler);
         this.canvas.removeEventListener("mousedown", this.mouseDownHandler);
         this.canvas.removeEventListener("mouseup", this.mouseUpHandler);
         this.canvas.removeEventListener("mousemove", this.mouseMoveHandler);
+        this.canvas.removeEventListener("wheel", this.wheelHandler);
     }
 
-    setTool(tool: "circle" | "pencil" | "rect" | "Minus") {
+    setTool(tool: "circle" | "pencil" | "rect" | "Minus" | "diamond") {
         this.selectedTool = tool;
     }
 
@@ -85,6 +112,10 @@ export class Game {
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
         this.ctx.fillStyle = "rgba(0, 0, 0)";
         this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+        
+        this.ctx.save();
+        this.ctx.scale(this.scale, this.scale);
+        this.ctx.lineWidth = 2 / this.scale;
 
         this.existingShapes.forEach((shape) => {
             if (shape.type === "rect") {
@@ -104,15 +135,13 @@ export class Game {
                 }
                 this.ctx.stroke();
                 this.ctx.closePath();
-            }
-            else if (shape.type === "Minus") {
+            } else if (shape.type === "Minus") {
                 this.ctx.beginPath();
                 this.ctx.moveTo(shape.startX, shape.startY);
                 this.ctx.lineTo(shape.endX, shape.endY);
                 this.ctx.stroke();
                 this.ctx.closePath();
-            }
-            else if (shape.type === "diamond") {
+            } else if (shape.type === "diamond") {
                 this.ctx.beginPath();
                 this.ctx.moveTo(shape.x + shape.width / 2, shape.y);
                 this.ctx.lineTo(shape.x + shape.width, shape.y + shape.height / 2);
@@ -122,24 +151,27 @@ export class Game {
                 this.ctx.stroke();
             }
         });
+        this.ctx.restore();
     }
 
     mouseDownHandler = (e: MouseEvent) => {
         this.clicked = true;
- 
-        this.startX = e.offsetX;
-        this.startY = e.offsetY;
+        const { x, y } = this.getMouseCoords(e);
+        this.startX = x;
+        this.startY = y;
         
         if (this.selectedTool === "pencil") {
-            this.currentPath = [{ x: e.offsetX, y: e.offsetY }];
+            this.currentPath = [{ x, y }];
         }
     }
 
     mouseUpHandler = (e: MouseEvent) => {
+        if (!this.clicked) return;
         this.clicked = false;
-     
-        const width = e.offsetX - this.startX;
-        const height = e.offsetY - this.startY;
+        
+        const { x, y } = this.getMouseCoords(e);
+        const width = x - this.startX;
+        const height = y - this.startY;
 
         let shape: Shape | null = null;
         
@@ -165,24 +197,23 @@ export class Game {
                 points: [...this.currentPath]
             };
             this.currentPath = [];
-        }
-        else if (this.selectedTool === "Minus") {
+        } else if (this.selectedTool === "Minus") {
             shape = {
                 type: "Minus",
                 startX: this.startX,
                 startY: this.startY,
-                endX: e.offsetX,
-                endY: e.offsetY
-            }
-            }
-           else if (this.selectedTool === "diamond") {
+                endX: x,
+                endY: y
+            };
+        } else if (this.selectedTool === "diamond") {
             shape = {
                 type: "diamond",
                 x: this.startX,
                 y: this.startY,
-                width: e.offsetX - this.startX,
-                height: e.offsetY - this.startY}
+                width: width,
+                height: height
             };
+        }
 
         if (!shape) return;
 
@@ -197,11 +228,15 @@ export class Game {
 
     mouseMoveHandler = (e: MouseEvent) => {
         if (this.clicked) {
-            const width = e.offsetX - this.startX;
-            const height = e.offsetY - this.startY;
+            const { x, y } = this.getMouseCoords(e);
+            const width = x - this.startX;
+            const height = y - this.startY;
             
             this.clearCanvas();
             this.ctx.strokeStyle = "rgba(255, 255, 255)";
+            this.ctx.save();
+            this.ctx.scale(this.scale, this.scale);
+            this.ctx.lineWidth = 2 / this.scale;
             
             if (this.selectedTool === "rect") {
                 this.ctx.strokeRect(this.startX, this.startY, width, height);   
@@ -214,7 +249,7 @@ export class Game {
                 this.ctx.stroke();
                 this.ctx.closePath();                
             } else if (this.selectedTool === "pencil") {
-                this.currentPath.push({ x: e.offsetX, y: e.offsetY });
+                this.currentPath.push({ x, y });
                 this.ctx.beginPath();
                 this.ctx.moveTo(this.currentPath[0].x, this.currentPath[0].y);
                 for (let i = 1; i < this.currentPath.length; i++) {
@@ -222,15 +257,13 @@ export class Game {
                 }
                 this.ctx.stroke();
                 this.ctx.closePath();
-            }
-            else if (this.selectedTool === "Minus") {
+            } else if (this.selectedTool === "Minus") {
                 this.ctx.beginPath();
                 this.ctx.moveTo(this.startX, this.startY);
-                this.ctx.lineTo(e.offsetX, e.offsetY);
+                this.ctx.lineTo(x, y);
                 this.ctx.stroke();
                 this.ctx.closePath();
-            }
-            else if (this.selectedTool === "diamond") {
+            } else if (this.selectedTool === "diamond") {
                 this.ctx.beginPath();
                 this.ctx.moveTo(this.startX + width / 2, this.startY);
                 this.ctx.lineTo(this.startX + width, this.startY + height / 2);
@@ -238,13 +271,25 @@ export class Game {
                 this.ctx.lineTo(this.startX, this.startY + height / 2);
                 this.ctx.closePath();
                 this.ctx.stroke();
-        }
+            }
+            this.ctx.restore();
         }
     } 
+
+    wheelHandler = (e: WheelEvent) => {
+        e.preventDefault();
+        if (e.deltaY < 0) {
+            this.scale *= 1.1;
+        } else {
+            this.scale /= 1.1;
+        }
+        this.clearCanvas();
+    }
 
     initMouseHandlers() {
         this.canvas.addEventListener("mousedown", this.mouseDownHandler);
         this.canvas.addEventListener("mouseup", this.mouseUpHandler);
-        this.canvas.addEventListener("mousemove", this.mouseMoveHandler);    
+        this.canvas.addEventListener("mousemove", this.mouseMoveHandler);
+        this.canvas.addEventListener("wheel", this.wheelHandler, { passive: false });    
     }
 }
