@@ -1,7 +1,5 @@
-import { initDraw } from "@/draw";
 import { useEffect, useRef, useState } from "react";
-import { IconButton } from "./Icons";
-import { Circle, Pencil, RectangleHorizontalIcon,Minus, Diamond } from "lucide-react";
+import { Circle, Pencil, RectangleHorizontalIcon, Minus, Diamond, Copy, Check } from "lucide-react";
 import { Game } from "@/draw/Game";
 
 export type Tool = "circle" | "rect" | "pencil" | "Minus" | "diamond" | "text";
@@ -15,48 +13,54 @@ export function Canvas({
 }) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const [game, setGame] = useState<Game>();
-    const [selectedTool, setSelectedTool] = useState<Tool>("circle")
+    const [selectedTool, setSelectedTool] = useState<Tool>("circle");
 
     useEffect(() => {
         game?.setTool(selectedTool);
     }, [selectedTool, game]);
 
     useEffect(() => {
-
         if (canvasRef.current) {
             const g = new Game(canvasRef.current, roomId, socket);
             setGame(g);
-
-            return () => {
-                g.destroy();
-            }
+            return () => { g.destroy(); };
         }
-
-
     }, [canvasRef]);
 
-    return <div style={{
-        height: "100vh",
-        overflow: "hidden"
-    }}>
-        <canvas ref={canvasRef} width={window.innerWidth} height={window.innerHeight}></canvas>
-        <Topbar setSelectedTool={setSelectedTool} selectedTool={selectedTool} />
-    </div>
+    return (
+        <div style={{ height: "100vh", overflow: "hidden" }}>
+            <canvas ref={canvasRef} width={window.innerWidth} height={window.innerHeight} />
+            {/* ✅ Bug 2 fixed: roomId now passed down */}
+            <Topbar setSelectedTool={setSelectedTool} selectedTool={selectedTool} roomId={roomId} />
+        </div>
+    );
 }
-function Topbar({ selectedTool, setSelectedTool }: {
-    selectedTool: Tool,
-    setSelectedTool: (s: Tool) => void
+
+function Topbar({ selectedTool, setSelectedTool, roomId }: {
+    selectedTool: Tool;
+    setSelectedTool: (s: Tool) => void;
+    roomId: string; // ✅ Bug 1 fixed: roomId added to type
 }) {
+    const [copied, setCopied] = useState(false);
+
     const tools: { tool: Tool; icon: React.ReactNode; label: string }[] = [
         { tool: "pencil", icon: <Pencil size={18} />, label: "Pen" },
         { tool: "rect", icon: <RectangleHorizontalIcon size={18} />, label: "Rectangle" },
         { tool: "circle", icon: <Circle size={18} />, label: "Circle" },
         { tool: "Minus", icon: <Minus size={18} />, label: "Line" },
         { tool: "diamond", icon: <Diamond size={18} />, label: "Diamond" },
-        { tool: "text", icon: <span className="font-bold">T</span>, label: "Text" },
+        { tool: "text", icon: <span className="font-bold text-sm">T</span>, label: "Text" },
     ];
-  return (
-        <div className="fixed top-3 left-1/2 -translate-x-1/2 z-10">
+
+    const copyRoomId = () => {
+        navigator.clipboard.writeText(roomId);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+    };
+
+    return (
+        <div className="fixed top-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2">
+            {/* Tool buttons */}
             <div className="flex items-center gap-1 bg-white border border-gray-200 rounded-xl px-2 py-1.5 shadow-sm">
                 {tools.map(({ tool, icon, label }) => (
                     <div key={tool} className="relative group">
@@ -76,6 +80,15 @@ function Topbar({ selectedTool, setSelectedTool }: {
                     </div>
                 ))}
             </div>
+
+            {/* Room ID copy badge */}
+            <button
+                onClick={copyRoomId}
+                className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-1.5 shadow-sm text-xs text-gray-500 hover:text-gray-800 transition-colors"
+            >
+                {copied ? <Check size={14} className="text-green-500" /> : <Copy size={14} />}
+                {copied ? "Copied!" : roomId}
+            </button>
         </div>
     );
 }

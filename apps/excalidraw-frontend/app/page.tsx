@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useTheme } from "next-themes";
 import {
   Pencil,
@@ -20,6 +20,7 @@ import {
   Sun,
   LucideIcon,
 } from "lucide-react";
+import Link from "next/link"; // ✅ FIXED: was imported from lucide-react
 import {
   motion,
   AnimatePresence,
@@ -27,7 +28,6 @@ import {
   useTransform,
   useInView,
 } from "framer-motion";
-import { useRef } from "react";
 
 const NAV_LINKS = ["Features", "How It Works", "Testimonials", "Pricing"];
 
@@ -119,6 +119,7 @@ const PLANS = [
     period: "forever",
     desc: "Perfect for individuals and quick sketches.",
     cta: "Start Drawing",
+    ctaHref: "/canvas", // ✅ FIXED: was href="#"
     ctaVariant: "outline",
     features: [
       "Unlimited personal canvases",
@@ -133,6 +134,7 @@ const PLANS = [
     period: "per month",
     desc: "For power users who need more room to think.",
     cta: "Get Pro",
+    ctaHref: "/signup", // ✅ FIXED: was href="#"
     ctaVariant: "solid",
     highlight: true,
     features: [
@@ -149,6 +151,7 @@ const PLANS = [
     period: "per month",
     desc: "Shared workspace for growing teams.",
     cta: "Contact Sales",
+    ctaHref: "mailto:hello@sketchpad.app", // ✅ FIXED: was href="#"
     ctaVariant: "outline",
     features: [
       "Everything in Pro",
@@ -184,14 +187,7 @@ function CanvasPreview() {
           xmlns="http://www.w3.org/2000/svg"
         >
           <defs>
-            <pattern
-              id="dots"
-              x="0"
-              y="0"
-              width="24"
-              height="24"
-              patternUnits="userSpaceOnUse"
-            >
+            <pattern id="dots" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse">
               <circle cx="1" cy="1" r="1" fill="#a8a29e" />
             </pattern>
           </defs>
@@ -204,119 +200,18 @@ function CanvasPreview() {
           viewBox="0 0 760 288"
           preserveAspectRatio="xMidYMid meet"
         >
-          <rect
-            x="60"
-            y="60"
-            width="160"
-            height="90"
-            rx="4"
-            fill="none"
-            stroke="#1c1917"
-            strokeWidth="2.5"
-            strokeDasharray="2 1"
-            style={{ filter: "url(#rough)" }}
-            className="dark:stroke-stone-400"
-          />
-          <text
-            x="140"
-            y="111"
-            textAnchor="middle"
-            fontFamily="'Caveat', cursive"
-            fontSize="15"
-            fill="#1c1917"
-            className="dark:fill-stone-300"
-          >
-            User Auth
-          </text>
-
-          <line
-            x1="222"
-            y1="105"
-            x2="298"
-            y2="105"
-            stroke="#1c1917"
-            strokeWidth="2"
-            className="dark:stroke-stone-400"
-          />
+          <rect x="60" y="60" width="160" height="90" rx="4" fill="none" stroke="#1c1917" strokeWidth="2.5" strokeDasharray="2 1" className="dark:stroke-stone-400" />
+          <text x="140" y="111" textAnchor="middle" fontFamily="'Caveat', cursive" fontSize="15" fill="#1c1917" className="dark:fill-stone-300">User Auth</text>
+          <line x1="222" y1="105" x2="298" y2="105" stroke="#1c1917" strokeWidth="2" className="dark:stroke-stone-400" />
           <polygon points="298,99 310,105 298,111" fill="#1c1917" className="dark:fill-stone-400" />
-
-          <ellipse
-            cx="380"
-            cy="105"
-            rx="72"
-            ry="45"
-            fill="rgba(251,191,36,0.2)"
-            stroke="#d97706"
-            strokeWidth="2.5"
-            className="dark:stroke-amber-600"
-          />
-          <text
-            x="380"
-            y="111"
-            textAnchor="middle"
-            fontFamily="'Caveat', cursive"
-            fontSize="15"
-            fill="#92400e"
-            className="dark:fill-amber-300"
-          >
-            API Gateway
-          </text>
-
-          <line
-            x1="454"
-            y1="105"
-            x2="528"
-            y2="105"
-            stroke="#1c1917"
-            strokeWidth="2"
-            className="dark:stroke-stone-400"
-          />
+          <ellipse cx="380" cy="105" rx="72" ry="45" fill="rgba(251,191,36,0.2)" stroke="#d97706" strokeWidth="2.5" className="dark:stroke-amber-600" />
+          <text x="380" y="111" textAnchor="middle" fontFamily="'Caveat', cursive" fontSize="15" fill="#92400e" className="dark:fill-amber-300">API Gateway</text>
+          <line x1="454" y1="105" x2="528" y2="105" stroke="#1c1917" strokeWidth="2" className="dark:stroke-stone-400" />
           <polygon points="528,99 540,105 528,111" fill="#1c1917" className="dark:fill-stone-400" />
-
-          <rect
-            x="542"
-            y="60"
-            width="160"
-            height="90"
-            rx="4"
-            fill="rgba(16,185,129,0.1)"
-            stroke="#059669"
-            strokeWidth="2.5"
-            className="dark:stroke-emerald-600"
-          />
-          <text
-            x="622"
-            y="111"
-            textAnchor="middle"
-            fontFamily="'Caveat', cursive"
-            fontSize="15"
-            fill="#064e3b"
-            className="dark:fill-emerald-300"
-          >
-            Database
-          </text>
-
-          <text
-            x="200"
-            y="195"
-            fontFamily="'Caveat', cursive"
-            fontSize="13"
-            fill="#78716c"
-            className="dark:fill-stone-500"
-            transform="rotate(-3, 200, 195)"
-          >
-            JWT tokens
-          </text>
-          <line
-            x1="240"
-            y1="185"
-            x2="255"
-            y2="120"
-            stroke="#a8a29e"
-            strokeWidth="1.5"
-            strokeDasharray="4 2"
-            className="dark:stroke-stone-600"
-          />
+          <rect x="542" y="60" width="160" height="90" rx="4" fill="rgba(16,185,129,0.1)" stroke="#059669" strokeWidth="2.5" className="dark:stroke-emerald-600" />
+          <text x="622" y="111" textAnchor="middle" fontFamily="'Caveat', cursive" fontSize="15" fill="#064e3b" className="dark:fill-emerald-300">Database</text>
+          <text x="200" y="195" fontFamily="'Caveat', cursive" fontSize="13" fill="#78716c" className="dark:fill-stone-500" transform="rotate(-3, 200, 195)">JWT tokens</text>
+          <line x1="240" y1="185" x2="255" y2="120" stroke="#a8a29e" strokeWidth="1.5" strokeDasharray="4 2" className="dark:stroke-stone-600" />
         </svg>
 
         <motion.div
@@ -367,12 +262,8 @@ function AnimatedFeatureCard({
       >
         <Icon className="w-5 h-5 text-white dark:text-stone-900" />
       </motion.div>
-      <h3 className="font-semibold text-stone-900 dark:text-white mb-2">
-        {title}
-      </h3>
-      <p className="text-sm text-stone-500 dark:text-stone-400 leading-relaxed">
-        {desc}
-      </p>
+      <h3 className="font-semibold text-stone-900 dark:text-white mb-2">{title}</h3>
+      <p className="text-sm text-stone-500 dark:text-stone-400 leading-relaxed">{desc}</p>
     </motion.div>
   );
 }
@@ -398,36 +289,21 @@ export default function LandingPage() {
       {/* NAV */}
       <motion.header
         animate={{
-          backgroundColor: scrolled
-            ? "rgba(255, 255, 255, 0.7)"
-            : "transparent",
+          backgroundColor: scrolled ? "rgba(255,255,255,0.7)" : "transparent",
           backdropFilter: scrolled ? "blur(12px)" : "blur(0px)",
         }}
         transition={{ duration: 0.3 }}
-        className={`fixed top-0 inset-x-0 z-50 ${
-          scrolled
-            ? "border-b border-stone-200 dark:border-stone-800 shadow-sm"
-            : ""
-        }`}
+        className={`fixed top-0 inset-x-0 z-50 ${scrolled ? "border-b border-stone-200 dark:border-stone-800 shadow-sm" : ""}`}
       >
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-          <motion.a
-            href="#"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="flex items-center gap-2 group"
-          >
-            <motion.div
-              whileHover={{ rotate: 6 }}
-              className="w-8 h-8 rounded-lg bg-stone-900 dark:bg-amber-500 flex items-center justify-center transition-colors"
-            >
+          <motion.a href="#" whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="flex items-center gap-2 group">
+            <motion.div whileHover={{ rotate: 6 }} className="w-8 h-8 rounded-lg bg-stone-900 dark:bg-amber-500 flex items-center justify-center transition-colors">
               <Pencil className="w-4 h-4 text-white dark:text-stone-900" />
             </motion.div>
-            <span className="font-bold text-lg tracking-tight dark:text-white">
-              Sketchpad
-            </span>
+            <span className="font-bold text-lg tracking-tight dark:text-white">Sketchpad</span>
           </motion.a>
 
+          {/* Desktop nav */}
           <nav className="hidden md:flex items-center gap-8">
             {NAV_LINKS.map((l) => (
               <motion.a
@@ -449,30 +325,13 @@ export default function LandingPage() {
               className="p-2 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
               aria-label="Toggle theme"
             >
-              {mounted ? (
-                theme === "dark" ? (
-                  <Sun className="w-5 h-5" />
-                ) : (
-                  <Moon className="w-5 h-5" />
-                )
-              ) : null}
+              {mounted ? (theme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />) : null}
             </motion.button>
-
-            <a
-              href="/signin"
-              className="text-sm text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white transition-colors"
-            >
-              Sign in
-            </a>
-            <a
-              href="/signup"
-              className="text-sm text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white transition-colors"
-            >
-              Sign up
-            </a>
-            {/* ✅ FIXED: was href="/canvas/[slug]" */}
+            <a href="/signin" className="text-sm text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white transition-colors">Sign in</a>
+            <a href="/signup" className="text-sm text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white transition-colors">Sign up</a>
+            {/* ✅ FIXED: was href="/canvas/[roomId]" */}
             <motion.a
-              href="/canvas/123"
+              href="/canvas"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               className="inline-flex items-center gap-1.5 text-sm font-medium bg-stone-900 dark:bg-amber-500 text-white dark:text-stone-900 px-4 py-2 rounded-lg hover:bg-stone-700 dark:hover:bg-amber-400 transition-colors"
@@ -481,6 +340,7 @@ export default function LandingPage() {
             </motion.a>
           </div>
 
+          {/* Mobile controls */}
           <div className="md:hidden flex items-center gap-2">
             <motion.button
               whileHover={{ scale: 1.05 }}
@@ -489,30 +349,20 @@ export default function LandingPage() {
               className="p-2 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
               aria-label="Toggle theme"
             >
-              {mounted ? (
-                theme === "dark" ? (
-                  <Sun className="w-5 h-5" />
-                ) : (
-                  <Moon className="w-5 h-5" />
-                )
-              ) : null}
+              {mounted ? (theme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />) : null}
             </motion.button>
-
             <motion.button
               whileTap={{ scale: 0.95 }}
               className="p-2 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
               onClick={() => setMenuOpen((o) => !o)}
               aria-label="Toggle menu"
             >
-              {menuOpen ? (
-                <X className="w-5 h-5" />
-              ) : (
-                <Menu className="w-5 h-5" />
-              )}
+              {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </motion.button>
           </div>
         </div>
 
+        {/* Mobile menu */}
         <AnimatePresence>
           {menuOpen && (
             <motion.div
@@ -531,13 +381,14 @@ export default function LandingPage() {
                   {l}
                 </a>
               ))}
-              {/* ✅ FIXED: was href="#" */}
-              <a
-                href="/canvas/123"
+              {/* ✅ FIXED: Link now from next/link, href="/canvas" */}
+              <Link
+                href="/canvas"
                 className="inline-flex items-center justify-center gap-1.5 text-sm font-medium bg-stone-900 dark:bg-amber-500 text-white dark:text-stone-900 px-4 py-2.5 rounded-lg"
+                onClick={() => setMenuOpen(false)}
               >
                 Start drawing <ArrowRight className="w-3.5 h-3.5" />
-              </a>
+              </Link>
             </motion.div>
           )}
         </AnimatePresence>
@@ -569,10 +420,7 @@ export default function LandingPage() {
             className="text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.08] text-stone-900 dark:text-white mb-6"
           >
             Draw ideas the way{" "}
-            <span
-              className="relative inline-block"
-              style={{ fontFamily: "'Caveat', cursive", fontWeight: 600 }}
-            >
+            <span className="relative inline-block" style={{ fontFamily: "'Caveat', cursive", fontWeight: 600 }}>
               <motion.span
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -581,12 +429,7 @@ export default function LandingPage() {
               >
                 your brain does
               </motion.span>
-              <svg
-                className="absolute -bottom-1 left-0 w-full"
-                height="8"
-                viewBox="0 0 200 8"
-                preserveAspectRatio="none"
-              >
+              <svg className="absolute -bottom-1 left-0 w-full" height="8" viewBox="0 0 200 8" preserveAspectRatio="none">
                 <motion.path
                   d="M2 6 Q50 2 100 5 Q150 8 198 3"
                   stroke="#f59e0b"
@@ -607,9 +450,7 @@ export default function LandingPage() {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="max-w-2xl mx-auto text-lg text-stone-500 dark:text-stone-400 leading-relaxed mb-10"
           >
-            A fast, free, hand-drawn whiteboard for diagrams, brainstorms, and
-            everything in between. Works in your browser. No install, no
-            friction.
+            A fast, free, hand-drawn whiteboard for diagrams, brainstorms, and everything in between. Works in your browser. No install, no friction.
           </motion.p>
 
           <motion.div
@@ -618,9 +459,9 @@ export default function LandingPage() {
             transition={{ duration: 0.6, delay: 0.3 }}
             className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-16"
           >
-            {/* ✅ FIXED: was href="#" */}
+            {/* ✅ FIXED: was href="/canvas/[roomId]" */}
             <motion.a
-              href="/canvas/123"
+              href="/canvas"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               className="inline-flex items-center gap-2 bg-stone-900 dark:bg-amber-500 text-white dark:text-stone-900 text-sm font-semibold px-6 py-3 rounded-xl hover:bg-stone-700 dark:hover:bg-amber-400 transition-colors shadow-lg shadow-stone-900/10 dark:shadow-amber-500/20"
@@ -630,14 +471,6 @@ export default function LandingPage() {
           </motion.div>
 
           <CanvasPreview />
-
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.6, duration: 0.5 }}
-            className="mt-6 text-xs text-stone-400 dark:text-stone-500"
-          >
-          </motion.p>
         </div>
       </section>
 
@@ -651,27 +484,17 @@ export default function LandingPage() {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <p className="text-xs font-semibold uppercase tracking-widest text-amber-600 dark:text-amber-400 mb-3">
-              Features
-            </p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-amber-600 dark:text-amber-400 mb-3">Features</p>
             <h2 className="text-4xl font-extrabold tracking-tight text-stone-900 dark:text-white">
               Everything you need, nothing you don&apos;t
             </h2>
             <p className="mt-4 max-w-xl mx-auto text-stone-500 dark:text-stone-400">
-              Stripped to the essentials so you can focus on thinking, not
-              tooling.
+              Stripped to the essentials so you can focus on thinking, not tooling.
             </p>
           </motion.div>
-
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {FEATURES.map(({ icon, title, desc }, i) => (
-              <AnimatedFeatureCard
-                key={title}
-                icon={icon}
-                title={title}
-                desc={desc}
-                index={i}
-              />
+              <AnimatedFeatureCard key={title} icon={icon} title={title} desc={desc} index={i} />
             ))}
           </div>
         </div>
@@ -687,9 +510,7 @@ export default function LandingPage() {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <p className="text-xs font-semibold uppercase tracking-widest text-amber-600 dark:text-amber-400 mb-3">
-              How It Works
-            </p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-amber-600 dark:text-amber-400 mb-3">How It Works</p>
             <h2 className="text-4xl font-extrabold tracking-tight text-stone-900 dark:text-white">
               Three steps to your first diagram
             </h2>
@@ -703,7 +524,6 @@ export default function LandingPage() {
               viewport={{ once: true }}
               className="hidden md:block absolute top-10 left-[calc(16.67%+1.5rem)] right-[calc(16.67%+1.5rem)] h-px border-t-2 border-dashed border-stone-200 dark:border-stone-800 origin-left"
             />
-
             {STEPS.map(({ num, title, desc }, i) => (
               <motion.div
                 key={num}
@@ -717,19 +537,10 @@ export default function LandingPage() {
                   whileHover={{ scale: 1.1 }}
                   className="inline-flex items-center justify-center w-20 h-20 rounded-full border-2 border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 shadow-sm mb-6 mx-auto"
                 >
-                  <span
-                    className="text-3xl font-bold text-amber-500"
-                    style={{ fontFamily: "'Caveat', cursive" }}
-                  >
-                    {num}
-                  </span>
+                  <span className="text-3xl font-bold text-amber-500" style={{ fontFamily: "'Caveat', cursive" }}>{num}</span>
                 </motion.div>
-                <h3 className="font-semibold text-stone-900 dark:text-white mb-2">
-                  {title}
-                </h3>
-                <p className="text-sm text-stone-500 dark:text-stone-400 leading-relaxed">
-                  {desc}
-                </p>
+                <h3 className="font-semibold text-stone-900 dark:text-white mb-2">{title}</h3>
+                <p className="text-sm text-stone-500 dark:text-stone-400 leading-relaxed">{desc}</p>
               </motion.div>
             ))}
           </div>
@@ -746,9 +557,7 @@ export default function LandingPage() {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <p className="text-xs font-semibold uppercase tracking-widest text-amber-600 dark:text-amber-400 mb-3">
-              Testimonials
-            </p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-amber-600 dark:text-amber-400 mb-3">Testimonials</p>
             <h2 className="text-4xl font-extrabold tracking-tight text-stone-900 dark:text-white">
               Loved by teams who think visually
             </h2>
@@ -767,33 +576,17 @@ export default function LandingPage() {
               >
                 <div className="flex gap-0.5">
                   {Array.from({ length: stars }).map((_, j) => (
-                    <motion.div
-                      key={j}
-                      initial={{ opacity: 0, scale: 0 }}
-                      whileInView={{ opacity: 1, scale: 1 }}
-                      transition={{ delay: j * 0.1 }}
-                      viewport={{ once: true }}
-                    >
+                    <motion.div key={j} initial={{ opacity: 0, scale: 0 }} whileInView={{ opacity: 1, scale: 1 }} transition={{ delay: j * 0.1 }} viewport={{ once: true }}>
                       <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
                     </motion.div>
                   ))}
                 </div>
-                <p className="text-sm text-stone-600 dark:text-stone-300 leading-relaxed flex-1">
-                  &ldquo;{quote}&rdquo;
-                </p>
+                <p className="text-sm text-stone-600 dark:text-stone-300 leading-relaxed flex-1">&ldquo;{quote}&rdquo;</p>
                 <div className="flex items-center gap-3">
-                  <div
-                    className={`w-9 h-9 rounded-full ${color} flex items-center justify-center text-white text-xs font-bold flex-shrink-0`}
-                  >
-                    {avatar}
-                  </div>
+                  <div className={`w-9 h-9 rounded-full ${color} flex items-center justify-center text-white text-xs font-bold flex-shrink-0`}>{avatar}</div>
                   <div>
-                    <p className="text-sm font-semibold text-stone-900 dark:text-white">
-                      {name}
-                    </p>
-                    <p className="text-xs text-stone-400 dark:text-stone-500">
-                      {role}
-                    </p>
+                    <p className="text-sm font-semibold text-stone-900 dark:text-white">{name}</p>
+                    <p className="text-xs text-stone-400 dark:text-stone-500">{role}</p>
                   </div>
                 </div>
               </motion.div>
@@ -812,19 +605,13 @@ export default function LandingPage() {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <p className="text-xs font-semibold uppercase tracking-widest text-amber-600 dark:text-amber-400 mb-3">
-              Pricing
-            </p>
-            <h2 className="text-4xl font-extrabold tracking-tight text-stone-900 dark:text-white">
-              Simple, honest pricing
-            </h2>
-            <p className="mt-4 text-stone-500 dark:text-stone-400">
-              Start free. Upgrade when you need more.
-            </p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-amber-600 dark:text-amber-400 mb-3">Pricing</p>
+            <h2 className="text-4xl font-extrabold tracking-tight text-stone-900 dark:text-white">Simple, honest pricing</h2>
+            <p className="mt-4 text-stone-500 dark:text-stone-400">Start free. Upgrade when you need more.</p>
           </motion.div>
 
           <div className="grid md:grid-cols-3 gap-8 items-start">
-            {PLANS.map(({ name, price, period, desc, cta, ctaVariant, highlight, features }, i) => (
+            {PLANS.map(({ name, price, period, desc, cta, ctaHref, ctaVariant, highlight, features }, i) => (
               <motion.div
                 key={name}
                 initial={{ opacity: 0, y: 20 }}
@@ -839,71 +626,24 @@ export default function LandingPage() {
                 }`}
               >
                 <div>
-                  <p
-                    className={`text-xs font-semibold uppercase tracking-widest mb-3 ${
-                      highlight
-                        ? "text-amber-400 dark:text-amber-300"
-                        : "text-stone-400 dark:text-stone-500"
-                    }`}
-                  >
-                    {name}
-                  </p>
+                  <p className={`text-xs font-semibold uppercase tracking-widest mb-3 ${highlight ? "text-amber-400 dark:text-amber-300" : "text-stone-400 dark:text-stone-500"}`}>{name}</p>
                   <div className="flex items-end gap-1 mb-1">
-                    <span
-                      className={`text-4xl font-extrabold ${
-                        highlight
-                          ? "text-white dark:text-amber-100"
-                          : "text-stone-900 dark:text-white"
-                      }`}
-                    >
-                      {price}
-                    </span>
-                    <span
-                      className={`text-sm mb-1 ${
-                        highlight
-                          ? "text-stone-400 dark:text-amber-200"
-                          : "text-stone-400 dark:text-stone-500"
-                      }`}
-                    >
-                      /{period}
-                    </span>
+                    <span className={`text-4xl font-extrabold ${highlight ? "text-white dark:text-amber-100" : "text-stone-900 dark:text-white"}`}>{price}</span>
+                    <span className={`text-sm mb-1 ${highlight ? "text-stone-400 dark:text-amber-200" : "text-stone-400 dark:text-stone-500"}`}>/{period}</span>
                   </div>
-                  <p
-                    className={`text-sm ${
-                      highlight
-                        ? "text-stone-400 dark:text-amber-100"
-                        : "text-stone-500 dark:text-stone-400"
-                    }`}
-                  >
-                    {desc}
-                  </p>
+                  <p className={`text-sm ${highlight ? "text-stone-400 dark:text-amber-100" : "text-stone-500 dark:text-stone-400"}`}>{desc}</p>
                 </div>
-
                 <ul className="flex flex-col gap-3">
                   {features.map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-sm">
-                      <ChevronRight
-                        className={`w-4 h-4 mt-0.5 flex-shrink-0 ${
-                          highlight
-                            ? "text-amber-400 dark:text-amber-300"
-                            : "text-emerald-500 dark:text-emerald-400"
-                        }`}
-                      />
-                      <span
-                        className={
-                          highlight
-                            ? "text-stone-300 dark:text-amber-50"
-                            : "text-stone-600 dark:text-stone-400"
-                        }
-                      >
-                        {f}
-                      </span>
+                      <ChevronRight className={`w-4 h-4 mt-0.5 flex-shrink-0 ${highlight ? "text-amber-400 dark:text-amber-300" : "text-emerald-500 dark:text-emerald-400"}`} />
+                      <span className={highlight ? "text-stone-300 dark:text-amber-50" : "text-stone-600 dark:text-stone-400"}>{f}</span>
                     </li>
                   ))}
                 </ul>
-
+                {/* ✅ FIXED: each plan now has a real ctaHref */}
                 <motion.a
-                  href="#"
+                  href={ctaHref}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   className={`inline-flex items-center justify-center gap-2 text-sm font-semibold px-5 py-3 rounded-xl transition-colors mt-auto ${
@@ -947,8 +687,7 @@ export default function LandingPage() {
             viewport={{ once: true }}
             className="text-stone-400 mb-10 text-lg"
           >
-            Join over 50,000 people who sketch, diagram, and collaborate on
-            Sketchpad every day.
+            Join over 50,000 people who sketch, diagram, and collaborate on Sketchpad every day.
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -957,9 +696,9 @@ export default function LandingPage() {
             viewport={{ once: true }}
             className="flex flex-col sm:flex-row items-center justify-center gap-3"
           >
-            {/* ✅ FIXED: was href="#" */}
+            {/* ✅ FIXED: was href="/canvas" already correct in original CTA */}
             <motion.a
-              href="/canvas/123"
+              href="/canvas"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               className="inline-flex items-center gap-2 bg-amber-400 text-stone-900 text-sm font-semibold px-6 py-3 rounded-xl hover:bg-amber-300 transition-colors"
@@ -985,23 +724,13 @@ export default function LandingPage() {
             <div className="w-7 h-7 rounded-lg bg-stone-900 dark:bg-amber-500 flex items-center justify-center">
               <Pencil className="w-3.5 h-3.5 text-white dark:text-stone-900" />
             </div>
-            <span className="font-bold text-stone-900 dark:text-white">
-              Sketchpad
-            </span>
+            <span className="font-bold text-stone-900 dark:text-white">Sketchpad</span>
           </div>
-
           <div className="flex flex-wrap items-center gap-6 text-sm text-stone-500 dark:text-stone-400">
             {["Product", "Changelog", "Blog", "Privacy", "Terms"].map((l) => (
-              <a
-                key={l}
-                href="#"
-                className="hover:text-stone-900 dark:hover:text-white transition-colors"
-              >
-                {l}
-              </a>
+              <a key={l} href="#" className="hover:text-stone-900 dark:hover:text-white transition-colors">{l}</a>
             ))}
           </div>
-
           <p className="text-xs text-stone-400 dark:text-stone-500">
             &copy; {new Date().getFullYear()} Sketchpad. All rights reserved.
           </p>

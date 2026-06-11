@@ -4,11 +4,13 @@ import { WS_BACKEND } from "@/config";
 import { useEffect, useState } from "react";
 import { Canvas } from "./Canvas";
 
-export function RoomCanvas({roomId}: {roomId: string}) {
+export function RoomCanvas({ roomId }: { roomId: string }) {
     const [socket, setSocket] = useState<WebSocket | null>(null);
 
     useEffect(() => {
-        const ws = new WebSocket(`${WS_BACKEND}?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiIzMGZmYzdiMS03YTJmLTRmOTItYjEyNS1kYjRiMjdiNmIyYTUiLCJpYXQiOjE3ODA5MzcxMzh9.Vrs7bYzckQcSRsISpINumd4syV7xiihxJGc1B1A-0kU`)
+        const token = localStorage.getItem("token") ?? "";
+
+        const ws = new WebSocket(`${WS_BACKEND}?token=${token}`);
 
         ws.onopen = () => {
             setSocket(ws);
@@ -17,17 +19,22 @@ export function RoomCanvas({roomId}: {roomId: string}) {
                 roomId
             });
             console.log(data);
-            ws.send(data)
-        }
-        
-    }, [roomId])
+            ws.send(data);
+        };
+
+        return () => {
+            ws.close();
+        };
+
+    }, [roomId]);
+
     if (!socket) {
-        return <div>
-            Connecting to server....
-        </div>
+        return (
+            <div className="min-h-screen bg-black flex items-center justify-center">
+                <p className="text-zinc-400 text-sm animate-pulse">Connecting to room...</p>
+            </div>
+        );
     }
 
-    return <div>
-        <Canvas roomId={roomId} socket={socket} />
-    </div>
+    return <Canvas roomId={roomId} socket={socket} />;
 }
