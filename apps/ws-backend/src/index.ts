@@ -62,30 +62,35 @@ wss.on('connection', function connection(ws, request) {
         }
 
         if (parsedData.type === "chat") {
-            const roomId = parsedData.roomId;
+            const roomSlug = parsedData.roomId;
             const message = parsedData.message;
+
+            const room = await prismaClient.room.findFirst({
+                where: { SLUG: roomSlug }
+            });
+
+            if (!room) return;
 
             await prismaClient.chat.create({
                 data: {
-                    roomId: Number(roomId),
+                    roomId: room.id,
                     message,
                     userId
                 }
             });
 
             users.forEach(user => {
-                if (user.rooms.includes(roomId)) {
+                if (user.rooms.includes(roomSlug)) {
                     user.ws.send(JSON.stringify({
                         type: "chat",
                         message,
-                        roomId
+                        roomId: roomSlug
                     }));
                 }
             });
         }
     });
 
-    // ✅ Remove user from array when they disconnect
     ws.on('close', () => {
         const index = users.findIndex(x => x.ws === ws);
         if (index !== -1) {

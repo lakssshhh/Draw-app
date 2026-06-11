@@ -53,24 +53,34 @@ app.post("/signin", async (req, res) => {
 
 app.post("/room", middleware, async (req, res) => {
     const parsedData = CreateRoomSchema.safeParse(req.body);
-    if (!parsedData.success) {
-        res.status(400).json({ error: "Invalid input" });
-        return;
-    }
-    const userID = req.userId;
-    try {
-        const room = await prismaClient.room.create({
-            data: {
-                SLUG: parsedData.data.name,
-                adminId: userID!
-            }
-        });
-        res.json({ roomID: room.id });
-    } catch (error) {
-        res.status(500).json({ error: "Error creating room" });
-    }
-});
 
+    if (!parsedData.success) {
+        return res.status(400).json({ error: "Invalid input" });
+    }
+
+    const existingRoom = await prismaClient.room.findUnique({
+        where: {
+            SLUG: parsedData.data.name
+        }
+    });
+
+    if (existingRoom) {
+        return res.json({
+            roomID: existingRoom.id
+        });
+    }
+
+    const room = await prismaClient.room.create({
+        data: {
+            SLUG: parsedData.data.name,
+            adminId: req.userId!
+        }
+    });
+
+    res.json({
+        roomID: room.id
+    });
+});
 app.get("/chats/:roomId", async (req, res) => {
     try {
         const roomId = Number(req.params.roomId);

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { HTTP_BACKEND } from "@/config"; // ✅ Imported your hardcoded configuration
 
 export function Authpage({ isSignIn }: { isSignIn: boolean }) {
     const [email, setEmail]       = useState("");
@@ -25,7 +26,8 @@ export function Authpage({ isSignIn }: { isSignIn: boolean }) {
                 ? { username: email, password }
                 : { username: email, password, name };
 
-            const res = await fetch(`${process.env.NEXT_PUBLIC_HTTP_BACKEND}${endpoint}`, {
+            // ✅ Replaced process.env with HTTP_BACKEND to fix the 'undefined' path error
+            const res = await fetch(`${HTTP_BACKEND}${endpoint}`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(body),
@@ -34,7 +36,7 @@ export function Authpage({ isSignIn }: { isSignIn: boolean }) {
             const data = await res.json();
 
             if (!res.ok) {
-                setError(data.error || "Something went wrong.");
+                setError(data.message || data.error || "Something went wrong.");
                 return;
             }
 
