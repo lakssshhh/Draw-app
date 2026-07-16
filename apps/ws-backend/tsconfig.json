@@ -8,5 +8,9 @@
     "esModuleInterop": true
   },
   "include": ["src"],
-  "exclude": ["node_modules", "dist"]
+  "exclude": ["node_modules", "dist"],
+  "references": [
+    { "path": "../../packages/backend-common" },
+    { "path": "../../packages/db" }
+  ]
 }
