@@ -103,6 +103,7 @@ app.get("/room/:slug", async (req, res) => {
     res.json({ room });
 });
 
-app.listen(3000, () => {
-    console.log("HTTP backend running on port 3000");
+const PORT = Number(process.env.PORT) || 3000;
+app.listen(PORT, () => {
+    console.log(`HTTP backend running on port ${PORT}`);
 });
