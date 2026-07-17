@@ -6,7 +6,7 @@ import { RoomCanvas } from "@/components/RoomCanvas";
 
 export default function CanvasPage({ params }: { params: Promise<{ roomId: string }> }) {
     const { roomId } = use(params);
-    const [joined, setJoined] = useState(false);
+    const [joined, setJoined] = useState(!!roomId);
     const [inputId, setInputId] = useState(roomId || "");
     const router = useRouter();
 
