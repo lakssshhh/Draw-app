@@ -20,7 +20,7 @@ import {
   Sun,
   LucideIcon,
 } from "lucide-react";
-import Link from "next/link"; // ✅ FIXED: was imported from lucide-react
+import Link from "next/link";
 import {
   motion,
   AnimatePresence,
@@ -29,7 +29,7 @@ import {
   useInView,
 } from "framer-motion";
 
-const NAV_LINKS = ["Features", "How It Works", "Testimonials", "Pricing"];
+const NAV_LINKS = ["Features", "How It Works", "Testimonials"];
 
 const FEATURES = [
   {
@@ -109,57 +109,6 @@ const TESTIMONIALS = [
     stars: 5,
     quote:
       "Real-time collaboration is buttery smooth. I've whiteboarded with teammates across three continents without a hiccup.",
-  },
-];
-
-const PLANS = [
-  {
-    name: "Free",
-    price: "$0",
-    period: "forever",
-    desc: "Perfect for individuals and quick sketches.",
-    cta: "Start Drawing",
-    ctaHref: "/canvas", // ✅ FIXED: was href="#"
-    ctaVariant: "outline",
-    features: [
-      "Unlimited personal canvases",
-      "Export to PNG & SVG",
-      "5 live collaboration sessions",
-      "Community support",
-    ],
-  },
-  {
-    name: "Pro",
-    price: "$9",
-    period: "per month",
-    desc: "For power users who need more room to think.",
-    cta: "Get Pro",
-    ctaHref: "/signup", // ✅ FIXED: was href="#"
-    ctaVariant: "solid",
-    highlight: true,
-    features: [
-      "Everything in Free",
-      "Unlimited collaboration",
-      "Password-protected links",
-      "Version history (30 days)",
-      "Priority support",
-    ],
-  },
-  {
-    name: "Team",
-    price: "$29",
-    period: "per month",
-    desc: "Shared workspace for growing teams.",
-    cta: "Contact Sales",
-    ctaHref: "mailto:hello@sketchpad.app", // ✅ FIXED: was href="#"
-    ctaVariant: "outline",
-    features: [
-      "Everything in Pro",
-      "Shared team library",
-      "Admin controls & audit log",
-      "SSO / SAML",
-      "Dedicated onboarding",
-    ],
   },
 ];
 
@@ -285,15 +234,13 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-[#fafaf8] dark:bg-stone-950 text-stone-900 dark:text-stone-50 font-sans antialiased">
-
       {/* NAV */}
-      <motion.header
-        animate={{
-          backgroundColor: scrolled ? "rgba(255,255,255,0.7)" : "transparent",
-          backdropFilter: scrolled ? "blur(12px)" : "blur(0px)",
-        }}
-        transition={{ duration: 0.3 }}
-        className={`fixed top-0 inset-x-0 z-50 ${scrolled ? "border-b border-stone-200 dark:border-stone-800 shadow-sm" : ""}`}
+      <header
+        className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
+          scrolled
+            ? "bg-white/70 dark:bg-stone-950/70 backdrop-blur-md border-b border-stone-200 dark:border-stone-800 shadow-sm"
+            : "bg-transparent backdrop-blur-none"
+        }`}
       >
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <motion.a href="#" whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="flex items-center gap-2 group">
@@ -329,9 +276,8 @@ export default function LandingPage() {
             </motion.button>
             <a href="/signin" className="text-sm text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white transition-colors">Sign in</a>
             <a href="/signup" className="text-sm text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white transition-colors">Sign up</a>
-            {/* ✅ FIXED: was href="/canvas/[roomId]" */}
             <motion.a
-              href="/canvas"
+              href="/signup"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               className="inline-flex items-center gap-1.5 text-sm font-medium bg-stone-900 dark:bg-amber-500 text-white dark:text-stone-900 px-4 py-2 rounded-lg hover:bg-stone-700 dark:hover:bg-amber-400 transition-colors"
@@ -381,9 +327,8 @@ export default function LandingPage() {
                   {l}
                 </a>
               ))}
-              {/* ✅ FIXED: Link now from next/link, href="/canvas" */}
               <Link
-                href="/canvas"
+                href="/signup"
                 className="inline-flex items-center justify-center gap-1.5 text-sm font-medium bg-stone-900 dark:bg-amber-500 text-white dark:text-stone-900 px-4 py-2.5 rounded-lg"
                 onClick={() => setMenuOpen(false)}
               >
@@ -392,7 +337,7 @@ export default function LandingPage() {
             </motion.div>
           )}
         </AnimatePresence>
-      </motion.header>
+      </header>
 
       {/* HERO */}
       <section className="relative pt-32 pb-24 px-6 overflow-hidden">
@@ -459,14 +404,13 @@ export default function LandingPage() {
             transition={{ duration: 0.6, delay: 0.3 }}
             className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-16"
           >
-            {/* ✅ FIXED: was href="/canvas/[roomId]" */}
             <motion.a
-              href="/canvas"
+              href="/signup"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               className="inline-flex items-center gap-2 bg-stone-900 dark:bg-amber-500 text-white dark:text-stone-900 text-sm font-semibold px-6 py-3 rounded-xl hover:bg-stone-700 dark:hover:bg-amber-400 transition-colors shadow-lg shadow-stone-900/10 dark:shadow-amber-500/20"
             >
-              <MousePointer2 className="w-4 h-4" /> Open Canvas — it&apos;s free
+              <MousePointer2 className="w-4 h-4" /> Start drawing — it&apos;s free
             </motion.a>
           </motion.div>
 
@@ -595,73 +539,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* PRICING */}
-      <section id="pricing" className="py-24 px-6 bg-[#fafaf8] dark:bg-stone-950 border-t border-stone-100 dark:border-stone-800">
-        <div className="max-w-5xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <p className="text-xs font-semibold uppercase tracking-widest text-amber-600 dark:text-amber-400 mb-3">Pricing</p>
-            <h2 className="text-4xl font-extrabold tracking-tight text-stone-900 dark:text-white">Simple, honest pricing</h2>
-            <p className="mt-4 text-stone-500 dark:text-stone-400">Start free. Upgrade when you need more.</p>
-          </motion.div>
-
-          <div className="grid md:grid-cols-3 gap-8 items-start">
-            {PLANS.map(({ name, price, period, desc, cta, ctaHref, ctaVariant, highlight, features }, i) => (
-              <motion.div
-                key={name}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: i * 0.1 }}
-                viewport={{ once: true }}
-                whileHover={{ y: -10 }}
-                className={`rounded-2xl border p-8 flex flex-col gap-6 ${
-                  highlight
-                    ? "border-stone-900 dark:border-amber-500 bg-stone-900 dark:bg-amber-950 text-white dark:text-amber-50 shadow-2xl shadow-stone-900/20 dark:shadow-amber-500/20 md:-mt-4"
-                    : "border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900"
-                }`}
-              >
-                <div>
-                  <p className={`text-xs font-semibold uppercase tracking-widest mb-3 ${highlight ? "text-amber-400 dark:text-amber-300" : "text-stone-400 dark:text-stone-500"}`}>{name}</p>
-                  <div className="flex items-end gap-1 mb-1">
-                    <span className={`text-4xl font-extrabold ${highlight ? "text-white dark:text-amber-100" : "text-stone-900 dark:text-white"}`}>{price}</span>
-                    <span className={`text-sm mb-1 ${highlight ? "text-stone-400 dark:text-amber-200" : "text-stone-400 dark:text-stone-500"}`}>/{period}</span>
-                  </div>
-                  <p className={`text-sm ${highlight ? "text-stone-400 dark:text-amber-100" : "text-stone-500 dark:text-stone-400"}`}>{desc}</p>
-                </div>
-                <ul className="flex flex-col gap-3">
-                  {features.map((f) => (
-                    <li key={f} className="flex items-start gap-2.5 text-sm">
-                      <ChevronRight className={`w-4 h-4 mt-0.5 flex-shrink-0 ${highlight ? "text-amber-400 dark:text-amber-300" : "text-emerald-500 dark:text-emerald-400"}`} />
-                      <span className={highlight ? "text-stone-300 dark:text-amber-50" : "text-stone-600 dark:text-stone-400"}>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                {/* ✅ FIXED: each plan now has a real ctaHref */}
-                <motion.a
-                  href={ctaHref}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className={`inline-flex items-center justify-center gap-2 text-sm font-semibold px-5 py-3 rounded-xl transition-colors mt-auto ${
-                    ctaVariant === "solid"
-                      ? "bg-amber-400 text-stone-900 hover:bg-amber-300 dark:bg-amber-400 dark:text-stone-900 dark:hover:bg-amber-300"
-                      : highlight
-                      ? "border border-stone-600 dark:border-amber-400 text-stone-300 dark:text-amber-100 hover:border-stone-400 dark:hover:border-amber-300 hover:text-white dark:hover:text-white"
-                      : "border border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-400 hover:border-stone-400 dark:hover:border-stone-600 hover:bg-stone-50 dark:hover:bg-stone-800"
-                  }`}
-                >
-                  {cta} <ArrowRight className="w-3.5 h-3.5" />
-                </motion.a>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* CTA BANNER */}
       <section className="py-24 px-6 bg-stone-900 dark:bg-stone-950 text-white border-t border-stone-800">
         <motion.div
@@ -696,14 +573,13 @@ export default function LandingPage() {
             viewport={{ once: true }}
             className="flex flex-col sm:flex-row items-center justify-center gap-3"
           >
-            {/* ✅ FIXED: was href="/canvas" already correct in original CTA */}
             <motion.a
-              href="/canvas"
+              href="/signup"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               className="inline-flex items-center gap-2 bg-amber-400 text-stone-900 text-sm font-semibold px-6 py-3 rounded-xl hover:bg-amber-300 transition-colors"
             >
-              <MousePointer2 className="w-4 h-4" /> Open Canvas for free
+              <MousePointer2 className="w-4 h-4" /> Start drawing for free
             </motion.a>
             <motion.a
               href="#"
@@ -738,4 +614,4 @@ export default function LandingPage() {
       </footer>
     </div>
   );
-}
+}y
