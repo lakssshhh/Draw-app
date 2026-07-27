@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Circle, Pencil, RectangleHorizontalIcon, Minus, Diamond, Copy, Check } from "lucide-react";
 import { Game } from "@/draw/Game";
+import { StylePanel } from "@/components/StylePanel";
 
 export type Tool = "circle" | "rect" | "pencil" | "Minus" | "diamond" | "text";
 
@@ -32,6 +33,7 @@ export function Canvas({
             <canvas ref={canvasRef} width={window.innerWidth} height={window.innerHeight} />
             {/* ✅ Bug 2 fixed: roomId now passed down */}
             <Topbar setSelectedTool={setSelectedTool} selectedTool={selectedTool} roomId={roomId} />
+            <StylePanel game={game} />
         </div>
     );
 }
