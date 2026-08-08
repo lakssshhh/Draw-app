@@ -22,7 +22,7 @@ const DEFAULT_STYLE: ShapeStyle = {
     opacity: 100,
 };
 
-type BaseShape = { style: ShapeStyle };
+type BaseShape = { style: ShapeStyle; id?: string };
 
 type Shape = BaseShape & (
     | { type: "rect"; x: number; y: number; width: number; height: number }
@@ -32,6 +32,8 @@ type Shape = BaseShape & (
     | { type: "diamond"; x: number; y: number; width: number; height: number }
     | { type: "text"; x: number; y: number; text: string }
 );
+
+const uid = () => crypto.randomUUID();
 
 export class Game {
     private canvas: HTMLCanvasElement;
@@ -121,6 +123,14 @@ export class Game {
         return this.backgroundColor;
     }
 
+    exportImage(): string {
+        return this.canvas.toDataURL("image/png");
+    }
+
+    exportJSON(): string {
+        return JSON.stringify(this.existingShapes, null, 2);
+    }
+
     // NEW: crude "layers" support — reorders the most recently added shape.
     // A real z-order UI needs shape selection, which this app doesn't have yet;
     // this operates on the last shape drawn so the panel isn't a no-op.
@@ -151,6 +161,9 @@ export class Game {
                 this.clearCanvas();
             } else if (message.type == "background") {
                 this.backgroundColor = message.color;
+                this.clearCanvas();
+            } else if (message.type == "delete") {
+                this.existingShapes = this.existingShapes.filter((s) => s.id !== message.shapeId);
                 this.clearCanvas();
             }
         }
@@ -308,6 +321,7 @@ export class Game {
             if (text) {
                 const shape: Shape = {
                     type: "text",
+                    id: uid(),
                     x: worldX,
                     y: worldY,
                     text: text,
@@ -334,11 +348,86 @@ export class Game {
         });
     }
 
+    private distToSegment(px: number, py: number, x1: number, y1: number, x2: number, y2: number) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const lenSq = dx * dx + dy * dy;
+        let t = lenSq === 0 ? 0 : ((px - x1) * dx + (py - y1) * dy) / lenSq;
+        t = Math.max(0, Math.min(1, t));
+        const cx = x1 + t * dx;
+        const cy = y1 + t * dy;
+        return Math.hypot(px - cx, py - cy);
+    }
+
+    private hitTest(shape: Shape, x: number, y: number) {
+        const tol = 8 / this.scale;
+        switch (shape.type) {
+            case "rect": {
+                const minX = Math.min(shape.x, shape.x + shape.width);
+                const maxX = Math.max(shape.x, shape.x + shape.width);
+                const minY = Math.min(shape.y, shape.y + shape.height);
+                const maxY = Math.max(shape.y, shape.y + shape.height);
+                return x >= minX - tol && x <= maxX + tol && y >= minY - tol && y <= maxY + tol;
+            }
+            case "circle": {
+                return Math.hypot(x - shape.centerX, y - shape.centerY) <= Math.abs(shape.radius) + tol;
+            }
+            case "pencil": {
+                if (shape.points.length === 0) return false;
+                for (let i = 0; i < shape.points.length - 1; i++) {
+                    if (this.distToSegment(x, y, shape.points[i].x, shape.points[i].y, shape.points[i + 1].x, shape.points[i + 1].y) <= tol) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+            case "Minus": {
+                return this.distToSegment(x, y, shape.startX, shape.startY, shape.endX, shape.endY) <= tol;
+            }
+            case "diamond": {
+                const minX = Math.min(shape.x, shape.x + shape.width);
+                const maxX = Math.max(shape.x, shape.x + shape.width);
+                const minY = Math.min(shape.y, shape.y + shape.height);
+                const maxY = Math.max(shape.y, shape.y + shape.height);
+                return x >= minX - tol && x <= maxX + tol && y >= minY - tol && y <= maxY + tol;
+            }
+            case "text": {
+                const w = shape.text.length * 10;
+                return x >= shape.x - tol && x <= shape.x + w + tol && y >= shape.y - tol && y <= shape.y + 24 + tol;
+            }
+        }
+    }
+
+    private eraseAt(x: number, y: number) {
+        const removed: Shape[] = [];
+        for (let i = this.existingShapes.length - 1; i >= 0; i--) {
+            if (this.hitTest(this.existingShapes[i], x, y)) {
+                removed.push(this.existingShapes[i]);
+                this.existingShapes.splice(i, 1);
+            }
+        }
+        if (removed.length === 0) return;
+        this.clearCanvas();
+        removed.forEach((shape) => {
+            this.socket.send(JSON.stringify({
+                type: "delete",
+                shapeId: shape.id,
+                roomId: this.roomId
+            }));
+        });
+    }
+
     mouseDownHandler = (e: MouseEvent) => {
         const { x, y } = this.getMouseCoords(e);
 
         if (this.selectedTool === "text") {
             this.spawnTextInput(x, y, e.clientX, e.clientY);
+            return;
+        }
+
+        if (this.selectedTool === "eraser") {
+            this.clicked = true;
+            this.eraseAt(x, y);
             return;
         }
 
@@ -363,23 +452,24 @@ export class Game {
         let shape: Shape | null = null;
 
         if (this.selectedTool === "rect") {
-            shape = { type: "rect", x: this.startX, y: this.startY, height, width, style };
+            shape = { type: "rect", id: uid(), x: this.startX, y: this.startY, height, width, style };
         } else if (this.selectedTool === "circle") {
             const radius = Math.max(width, height) / 2;
             shape = {
                 type: "circle",
+                id: uid(),
                 radius: radius,
                 centerX: this.startX + radius,
                 centerY: this.startY + radius,
                 style,
             };
         } else if (this.selectedTool === "pencil") {
-            shape = { type: "pencil", points: [...this.currentPath], style };
+            shape = { type: "pencil", id: uid(), points: [...this.currentPath], style };
             this.currentPath = [];
         } else if (this.selectedTool === "Minus") {
-            shape = { type: "Minus", startX: this.startX, startY: this.startY, endX: x, endY: y, style };
+            shape = { type: "Minus", id: uid(), startX: this.startX, startY: this.startY, endX: x, endY: y, style };
         } else if (this.selectedTool === "diamond") {
-            shape = { type: "diamond", x: this.startX, y: this.startY, width: width, height: height, style };
+            shape = { type: "diamond", id: uid(), x: this.startX, y: this.startY, width: width, height: height, style };
         }
 
         if (!shape) return;
@@ -397,6 +487,12 @@ export class Game {
     mouseMoveHandler = (e: MouseEvent) => {
         if (this.clicked) {
             const { x, y } = this.getMouseCoords(e);
+
+            if (this.selectedTool === "eraser") {
+                this.eraseAt(x, y);
+                return;
+            }
+
             const width = x - this.startX;
             const height = y - this.startY;
             const style = this.currentStyle;

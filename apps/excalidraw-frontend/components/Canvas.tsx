@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { Circle, Pencil, RectangleHorizontalIcon, Minus, Diamond, Copy, Check } from "lucide-react";
+import { Circle, Pencil, RectangleHorizontalIcon, Minus, Diamond, Copy, Check, Eraser } from "lucide-react";
 import { Game } from "@/draw/Game";
 import { StylePanel } from "@/components/StylePanel";
+import { DownloadButton } from "@/components/DownloadButton";
 
-export type Tool = "circle" | "rect" | "pencil" | "Minus" | "diamond" | "text";
+export type Tool = "circle" | "rect" | "pencil" | "Minus" | "diamond" | "text" | "eraser";
 
 export function Canvas({
     roomId,
@@ -32,16 +33,17 @@ export function Canvas({
         <div style={{ height: "100vh", overflow: "hidden" }}>
             <canvas ref={canvasRef} width={window.innerWidth} height={window.innerHeight} />
             {/* ✅ Bug 2 fixed: roomId now passed down */}
-            <Topbar setSelectedTool={setSelectedTool} selectedTool={selectedTool} roomId={roomId} />
+            <Topbar setSelectedTool={setSelectedTool} selectedTool={selectedTool} roomId={roomId} game={game} />
             <StylePanel game={game} />
         </div>
     );
 }
 
-function Topbar({ selectedTool, setSelectedTool, roomId }: {
+function Topbar({ selectedTool, setSelectedTool, roomId, game }: {
     selectedTool: Tool;
     setSelectedTool: (s: Tool) => void;
     roomId: string; // ✅ Bug 1 fixed: roomId added to type
+    game: Game | undefined;
 }) {
     const [copied, setCopied] = useState(false);
 
@@ -52,6 +54,7 @@ function Topbar({ selectedTool, setSelectedTool, roomId }: {
         { tool: "Minus", icon: <Minus size={18} />, label: "Line" },
         { tool: "diamond", icon: <Diamond size={18} />, label: "Diamond" },
         { tool: "text", icon: <span className="font-bold text-sm">T</span>, label: "Text" },
+        { tool: "eraser", icon: <Eraser size={18} />, label: "Eraser" },
     ];
 
     const copyRoomId = () => {
@@ -91,6 +94,8 @@ function Topbar({ selectedTool, setSelectedTool, roomId }: {
                 {copied ? <Check size={14} className="text-green-500" /> : <Copy size={14} />}
                 {copied ? "Copied!" : roomId}
             </button>
+
+            <DownloadButton game={game} />
         </div>
     );
 }

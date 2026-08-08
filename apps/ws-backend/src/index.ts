@@ -106,6 +106,38 @@ wss.on('connection', function connection(ws, request) {
                 }
             });
         }
+
+        if (parsedData.type === "delete") {
+            const roomSlug = parsedData.roomId;
+
+            const room = await prismaClient.room.findFirst({
+                where: { SLUG: roomSlug }
+            });
+
+            if (room) {
+                const chats = await prismaClient.chat.findMany({ where: { roomId: room.id } });
+                const target = chats.find((c) => {
+                    try {
+                        return JSON.parse(c.message)?.shape?.id === parsedData.shapeId;
+                    } catch {
+                        return false;
+                    }
+                });
+                if (target) {
+                    await prismaClient.chat.delete({ where: { id: target.id } });
+                }
+            }
+
+            users.forEach(user => {
+                if (user.rooms.includes(roomSlug)) {
+                    user.ws.send(JSON.stringify({
+                        type: "delete",
+                        shapeId: parsedData.shapeId,
+                        roomId: roomSlug
+                    }));
+                }
+            });
+        }
     });
 
     ws.on('close', () => {

@@ -18,10 +18,19 @@ export function StylePanel({ game }: { game: Game | undefined }) {
         }
     );
     const [bgColor, setBgColor] = useState<string>(game?.getBackgroundColor() ?? "#1e1e1e");
+    const [lastFillColor, setLastFillColor] = useState<string>(() => {
+        const c = game?.getStyle()?.backgroundColor;
+        return c && c !== "transparent" ? c : "#1971c2";
+    });
+
+    const fillEnabled = style.backgroundColor !== "transparent";
 
     const update = (partial: Partial<ShapeStyle>) => {
         const next = { ...style, ...partial };
         setStyle(next);
+        if (partial.backgroundColor && partial.backgroundColor !== "transparent") {
+            setLastFillColor(partial.backgroundColor);
+        }
         game?.setStyle(partial);
     };
 
@@ -61,9 +70,24 @@ export function StylePanel({ game }: { game: Game | undefined }) {
                 </div>
             </section>
 
-            {/* Background */}
+            {/* Fill */}
             <section>
-                <p className="mb-1.5 font-medium">Background</p>
+                <p className="mb-1.5 font-medium">Fill</p>
+                <div className="flex items-center gap-1.5 mb-1.5">
+                    <button
+                        onClick={() => update({ backgroundColor: fillEnabled ? "transparent" : lastFillColor })}
+                        className={`flex-1 h-8 rounded-md text-xs font-medium ${fillEnabled ? "bg-blue-100 text-blue-600" : "bg-gray-50 text-gray-400 hover:bg-gray-100"}`}
+                    >
+                        Fill {fillEnabled ? "On" : "Off"}
+                    </button>
+                    <input
+                        type="color"
+                        value={fillEnabled ? style.backgroundColor : lastFillColor}
+                        onChange={(e) => update({ backgroundColor: e.target.value })}
+                        className="w-8 h-8 rounded-md border border-gray-200 cursor-pointer"
+                        title="Custom fill color"
+                    />
+                </div>
                 <div className="flex gap-1.5">
                     {BG_COLORS.map((c) => (
                         <button
