@@ -3,6 +3,7 @@ import { Game, ShapeStyle } from "@/draw/Game";
 
 const STROKE_COLORS = ["#1e1e1e", "#e03131", "#2f9e44", "#1971c2", "#f08c00"];
 const BG_COLORS = ["transparent", "#ffc9c9", "#b2f2bb", "#a5d8ff", "#ffec99"];
+const CANVAS_BG_COLORS = ["#1e1e1e", "#ffffff", "#f08c00", "#2f9e44", "#1971c2", "#e03131", "#ffec99", "#a5d8ff"];
 
 export function StylePanel({ game }: { game: Game | undefined }) {
     const [style, setStyle] = useState<ShapeStyle>(
@@ -16,6 +17,7 @@ export function StylePanel({ game }: { game: Game | undefined }) {
             opacity: 100,
         }
     );
+    const [bgColor, setBgColor] = useState<string>(game?.getBackgroundColor() ?? "#1e1e1e");
 
     const update = (partial: Partial<ShapeStyle>) => {
         const next = { ...style, ...partial };
@@ -23,8 +25,27 @@ export function StylePanel({ game }: { game: Game | undefined }) {
         game?.setStyle(partial);
     };
 
+    const updateBackgroundColor = (c: string) => {
+        setBgColor(c);
+        game?.setBackgroundColor(c);
+    };
+
     return (
         <div className="fixed top-20 left-3 z-10 w-52 bg-white border border-gray-200 rounded-xl shadow-sm p-3 flex flex-col gap-4 text-xs text-gray-500">
+            {/* Canvas background */}
+            <section>
+                <p className="mb-1.5 font-medium">Canvas background</p>
+                <div className="flex gap-1.5">
+                    {CANVAS_BG_COLORS.map((c) => (
+                        <button
+                            key={c}
+                            onClick={() => updateBackgroundColor(c)}
+                            className={`w-6 h-6 rounded-md border-2 ${bgColor === c ? "border-blue-500" : "border-gray-200"}`}
+                            style={{ backgroundColor: c }}
+                        />
+                    ))}
+                </div>
+            </section>
             {/* Stroke */}
             <section>
                 <p className="mb-1.5 font-medium">Stroke</p>

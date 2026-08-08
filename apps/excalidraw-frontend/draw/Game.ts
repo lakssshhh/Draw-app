@@ -45,6 +45,7 @@ export class Game {
     private currentPath: Point[] = [];
     private scale: number = 1;
     private currentStyle: ShapeStyle = { ...DEFAULT_STYLE };
+    private backgroundColor: string = "#1e1e1e";
 
     private getMouseCoords(e: MouseEvent) {
         const rect = this.canvas.getBoundingClientRect();
@@ -106,6 +107,20 @@ export class Game {
         return this.currentStyle;
     }
 
+    setBackgroundColor(color: string) {
+        this.backgroundColor = color;
+        this.clearCanvas();
+        this.socket.send(JSON.stringify({
+            type: "background",
+            color,
+            roomId: this.roomId
+        }));
+    }
+
+    getBackgroundColor(): string {
+        return this.backgroundColor;
+    }
+
     // NEW: crude "layers" support — reorders the most recently added shape.
     // A real z-order UI needs shape selection, which this app doesn't have yet;
     // this operates on the last shape drawn so the panel isn't a no-op.
@@ -133,6 +148,9 @@ export class Game {
             if (message.type == "chat") {
                 const parsedShape = JSON.parse(message.message);
                 this.existingShapes.push(parsedShape.shape);
+                this.clearCanvas();
+            } else if (message.type == "background") {
+                this.backgroundColor = message.color;
                 this.clearCanvas();
             }
         }
@@ -224,7 +242,7 @@ export class Game {
 
     clearCanvas() {
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-        this.ctx.fillStyle = "rgba(0, 0, 0)";
+        this.ctx.fillStyle = this.backgroundColor;
         this.ctx.globalAlpha = 1;
         this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
 

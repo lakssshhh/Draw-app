@@ -92,6 +92,20 @@ wss.on('connection', function connection(ws, request) {
                 }
             });
         }
+
+        if (parsedData.type === "background") {
+            const roomSlug = parsedData.roomId;
+
+            users.forEach(user => {
+                if (user.rooms.includes(roomSlug)) {
+                    user.ws.send(JSON.stringify({
+                        type: "background",
+                        color: parsedData.color,
+                        roomId: roomSlug
+                    }));
+                }
+            });
+        }
     });
 
     ws.on('close', () => {
