@@ -398,22 +398,6 @@ export default function LandingPage() {
             A fast, free, hand-drawn whiteboard for diagrams, brainstorms, and everything in between. Works in your browser. No install, no friction.
           </motion.p>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-16"
-          >
-            <motion.a
-              href="/signup"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="inline-flex items-center gap-2 bg-stone-900 dark:bg-amber-500 text-white dark:text-stone-900 text-sm font-semibold px-6 py-3 rounded-xl hover:bg-stone-700 dark:hover:bg-amber-400 transition-colors shadow-lg shadow-stone-900/10 dark:shadow-amber-500/20"
-            >
-              <MousePointer2 className="w-4 h-4" /> Start drawing — it&apos;s free
-            </motion.a>
-          </motion.div>
-
           <CanvasPreview />
         </div>
       </section>
