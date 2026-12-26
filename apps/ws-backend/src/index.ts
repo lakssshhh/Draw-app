@@ -53,6 +53,12 @@ wss.on('connection', function connection(ws, request) {
             parsedData = JSON.parse(data);
         }
 
+        const roomSlug = parsedData?.roomId;
+        if (typeof roomSlug !== "string") return;
+
+        const isRecipient = (user: User) =>
+            user.rooms.includes(roomSlug) && (roomSlug !== "start" || user.userId === userId);
+
         if (parsedData.type === "join_room") {
             const user = users.find(x => x.ws === ws);
             user?.rooms.push(parsedData.roomId);
@@ -65,7 +71,6 @@ wss.on('connection', function connection(ws, request) {
         }
 
         if (parsedData.type === "chat") {
-            const roomSlug = parsedData.roomId;
             const message = parsedData.message;
 
             const room = await prismaClient.room.findFirst({
@@ -82,40 +87,39 @@ wss.on('connection', function connection(ws, request) {
                 }
             });
 
-            users.forEach(user => {
-                if (user.rooms.includes(roomSlug)) {
-                    user.ws.send(JSON.stringify({
-                        type: "chat",
-                        message,
-                        roomId: roomSlug
-                    }));
-                }
+            users.filter(isRecipient).forEach(user => {
+                user.ws.send(JSON.stringify({
+                    type: "chat",
+                    message,
+                    roomId: roomSlug
+                }));
             });
         }
 
         if (parsedData.type === "background") {
-            const roomSlug = parsedData.roomId;
 
-            users.forEach(user => {
-                if (user.rooms.includes(roomSlug)) {
-                    user.ws.send(JSON.stringify({
-                        type: "background",
-                        color: parsedData.color,
-                        roomId: roomSlug
-                    }));
-                }
+            users.filter(isRecipient).forEach(user => {
+                user.ws.send(JSON.stringify({
+                    type: "background",
+                    color: parsedData.color,
+                    roomId: roomSlug
+                }));
             });
         }
 
         if (parsedData.type === "delete") {
-            const roomSlug = parsedData.roomId;
 
             const room = await prismaClient.room.findFirst({
                 where: { SLUG: roomSlug }
             });
 
             if (room) {
-                const chats = await prismaClient.chat.findMany({ where: { roomId: room.id } });
+                const chats = await prismaClient.chat.findMany({
+                    where: {
+                        roomId: room.id,
+                        ...(roomSlug === "start" ? { userId } : {})
+                    }
+                });
                 const target = chats.find((c) => {
                     try {
                         return JSON.parse(c.message)?.shape?.id === parsedData.shapeId;
@@ -128,14 +132,12 @@ wss.on('connection', function connection(ws, request) {
                 }
             }
 
-            users.forEach(user => {
-                if (user.rooms.includes(roomSlug)) {
-                    user.ws.send(JSON.stringify({
-                        type: "delete",
-                        shapeId: parsedData.shapeId,
-                        roomId: roomSlug
-                    }));
-                }
+            users.filter(isRecipient).forEach(user => {
+                user.ws.send(JSON.stringify({
+                    type: "delete",
+                    shapeId: parsedData.shapeId,
+                    roomId: roomSlug
+                }));
             });
         }
     });

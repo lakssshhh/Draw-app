@@ -81,11 +81,17 @@ app.post("/room", middleware, async (req, res) => {
         roomID: room.id
     });
 });
-app.get("/chats/:roomId", async (req, res) => {
+app.get("/chats/:roomId", middleware, async (req, res) => {
     try {
         const roomId = Number(req.params.roomId);
         const messages = await prismaClient.chat.findMany({
-            where: { roomId },
+            where: {
+                roomId,
+                OR: [
+                    { userId: req.userId! },
+                    { room: { SLUG: { not: "start" } } }
+                ]
+            },
             orderBy: { id: "desc" },
             take: 1000
         });

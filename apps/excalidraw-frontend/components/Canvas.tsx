@@ -86,14 +86,17 @@ function Topbar({ selectedTool, setSelectedTool, roomId, game }: {
                 ))}
             </div>
 
-            {/* Room ID copy badge */}
-            <button
-                onClick={copyRoomId}
-                className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-1.5 shadow-sm text-xs text-gray-500 hover:text-gray-800 transition-colors"
-            >
-                {copied ? <Check size={14} className="text-green-500" /> : <Copy size={14} />}
-                {copied ? "Copied!" : roomId}
-            </button>
+            {roomId === "start" ? (
+                <span className="rounded-xl bg-white px-3 py-2 text-xs text-gray-600 shadow-sm">Personal canvas</span>
+            ) : (
+                <button
+                    onClick={copyRoomId}
+                    className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-1.5 shadow-sm text-xs text-gray-500 hover:text-gray-800 transition-colors"
+                >
+                    {copied ? <Check size={14} className="text-green-500" /> : <Copy size={14} />}
+                    {copied ? "Copied!" : roomId}
+                </button>
+            )}
 
             <DownloadButton game={game} />
         </div>
